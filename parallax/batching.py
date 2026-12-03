@@ -50,6 +50,8 @@ class ContinuousBatchEngine:
     """
 
     def __init__(self, model: ParallaxLM, max_batch_size: int = 8):
+        if max_batch_size < 1:
+            raise ValueError(f"max_batch_size must be >= 1, got {max_batch_size}")
         self.model = model
         self.max_batch_size = max_batch_size
         self.waiting_queue: List[SequenceRequest] = []
