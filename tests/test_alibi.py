@@ -114,3 +114,9 @@ def test_alibi_bias_matrix_decays_with_distance() -> None:
         row = bias[h, 4, :]
         assert np.all(np.diff(row) > 0)
         assert row[-1] == 0.0
+
+
+def test_alibi_causal_attention_rejects_zero_head_dim() -> None:
+    empty = np.zeros((2, 4, 0), dtype=np.float32)
+    with pytest.raises(ValueError, match="head_dim must be positive"):
+        alibi_causal_attention(empty, empty, empty)
