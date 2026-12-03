@@ -3,8 +3,10 @@ Unit tests for Contrastive Search decoding primitives.
 """
 
 import numpy as np
+import pytest
 from parallax.contrastive import (
     compute_max_cosine_similarity,
+    contrastive_search_step,
     generate_contrastive,
     score_contrastive_candidate,
 )
@@ -54,5 +56,18 @@ def test_generate_contrastive_end_to_end():
     assert len(generated) == len(prompt) + 5
     assert generated[: len(prompt)] == prompt
     assert all(0 <= t < cfg.vocab_size for t in generated)
+
+
+@pytest.mark.parametrize("bad_alpha", [-0.1, 1.5])
+def test_score_contrastive_candidate_rejects_invalid_alpha(bad_alpha: float) -> None:
+    with pytest.raises(ValueError, match="alpha"):
+        score_contrastive_candidate(0.5, np.array([1.0, 0.0]), np.empty((0, 2)), alpha=bad_alpha)
+
+
+def test_score_contrastive_candidate_alpha_boundaries() -> None:
+    history = np.array([[1.0, 0.0]])
+    cand = np.array([1.0, 0.0])
+    np.testing.assert_allclose(score_contrastive_candidate(0.75, cand, history, alpha=0.0), 0.75)
+    np.testing.assert_allclose(score_contrastive_candidate(0.75, cand, history, alpha=1.0), -1.0)
 
 
