@@ -45,6 +45,10 @@ class RollingKVCache:
 
         Expected shape: [batch, heads, seq_len, head_dim] (axis=2 is seq_len).
         """
+        if k_cache.ndim != 4 or v_cache.ndim != 4:
+            raise ValueError("k_cache and v_cache must be 4D tensors [batch, heads, seq_len, head_dim]")
+        if k_cache.shape != v_cache.shape:
+            raise ValueError(f"k_cache shape {k_cache.shape} does not match v_cache shape {v_cache.shape}")
         seq_len = k_cache.shape[2]
         if update_seen:
             self._update_seen(seq_len)
