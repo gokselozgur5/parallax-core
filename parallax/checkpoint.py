@@ -208,6 +208,8 @@ def load_checkpoint(
     target_path = file_path
     if not os.path.exists(target_path) and os.path.exists(f"{target_path}.npz"):
         target_path = f"{target_path}.npz"
+    if not os.path.exists(target_path):
+        raise FileNotFoundError(f"Checkpoint file not found: {file_path}")
 
     archive = np.load(target_path, allow_pickle=False)
     try:
