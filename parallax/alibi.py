@@ -5,6 +5,8 @@ import numpy as np
 
 def get_alibi_slopes(num_heads: int) -> np.ndarray:
     """Compute geometric slopes for ALiBi multi-head attention."""
+    if num_heads <= 0:
+        raise ValueError(f"num_heads must be positive, got {num_heads}")
     def get_slopes_power_of_2(n: int) -> list:
         start = 2.0 ** (-(2.0 ** -(np.log2(n) - 3)))
         ratio = start
@@ -20,6 +22,8 @@ def get_alibi_slopes(num_heads: int) -> np.ndarray:
 
 def build_alibi_bias_matrix(num_heads: int, seq_len: int) -> np.ndarray:
     """Construct (num_heads, seq_len, seq_len) linear distance bias matrix."""
+    if seq_len < 0:
+        raise ValueError(f"seq_len must be non-negative, got {seq_len}")
     slopes = get_alibi_slopes(num_heads)[:, None, None]
     positions = np.arange(seq_len)
     relative_dist = positions[None, :] - positions[:, None]
