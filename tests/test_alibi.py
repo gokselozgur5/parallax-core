@@ -89,3 +89,19 @@ def test_alibi_causal_attention_masks_future_tokens() -> None:
     v_future_changed[:, 2:, :] += 100.0
     out_changed = alibi_causal_attention(q, k, v_future_changed)
     np.testing.assert_allclose(out_orig[:, :2, :], out_changed[:, :2, :], atol=1e-6)
+
+
+def test_alibi_causal_attention_rejects_mismatched_or_non_3d_shapes() -> None:
+    q = np.zeros((2, 4, 8), dtype=np.float32)
+    k_bad = np.zeros((2, 3, 8), dtype=np.float32)
+    v = np.zeros((2, 4, 8), dtype=np.float32)
+    with pytest.raises(ValueError, match="matching 3D shapes"):
+        alibi_causal_attention(q, k_bad, v)
+    with pytest.raises(ValueError, match="matching 3D shapes"):
+        alibi_causal_attention(np.zeros((4, 8)), np.zeros((4, 8)), np.zeros((4, 8)))
+
+
+def test_alibi_causal_attention_zero_seq_len() -> None:
+    empty = np.zeros((2, 0, 8), dtype=np.float32)
+    out = alibi_causal_attention(empty, empty, empty)
+    assert out.shape == (2, 0, 8)
