@@ -53,7 +53,12 @@ def chunked_prefill_attention(
     Returns:
         Output representations for chunk tokens, shape (chunk_len, d).
     """
+    if q_chunk.ndim != 2 or k_all.ndim != 2 or v_all.ndim != 2:
+        raise ValueError("q_chunk, k_all, and v_all must be 2D arrays")
     chunk_len, d = q_chunk.shape
+    expected_total = prefix_len + chunk_len
+    if k_all.shape != (expected_total, d) or v_all.shape != (expected_total, d):
+        raise ValueError(f"k_all and v_all must have shape ({expected_total}, {d})")
     scale = 1.0 / np.sqrt(d)
 
     # Raw attention logits: (chunk_len, total_len)
