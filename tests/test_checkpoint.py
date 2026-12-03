@@ -184,3 +184,10 @@ def test_load_checkpoint_without_optimizer_state_sizes_moment_buffers(tmp_path):
     assert not np.allclose(loaded.token_embeddings.weight.data, before)
 
 
+def test_load_checkpoint_rejects_empty_and_missing_paths(tmp_path) -> None:
+    with pytest.raises(ValueError, match="non-empty"):
+        load_checkpoint("   ")
+    with pytest.raises(FileNotFoundError, match="not found"):
+        load_checkpoint(str(tmp_path / "does_not_exist.npz"))
+
+
