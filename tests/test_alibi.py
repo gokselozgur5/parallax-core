@@ -125,3 +125,12 @@ def test_alibi_causal_attention_rejects_zero_head_dim() -> None:
 def test_alibi_bias_matrix_anti_symmetry() -> None:
     bias = build_alibi_bias_matrix(num_heads=4, seq_len=5)
     np.testing.assert_allclose(bias, -bias.swapaxes(-1, -2))
+
+
+def test_alibi_causal_attention_single_token_returns_v() -> None:
+    rng = np.random.default_rng(11)
+    q = rng.standard_normal((2, 1, 8))
+    k = rng.standard_normal((2, 1, 8))
+    v = rng.standard_normal((2, 1, 8))
+    out = alibi_causal_attention(q, k, v)
+    np.testing.assert_allclose(out, v, atol=1e-6)
