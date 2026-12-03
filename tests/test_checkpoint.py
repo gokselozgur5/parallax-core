@@ -191,3 +191,17 @@ def test_load_checkpoint_rejects_empty_and_missing_paths(tmp_path) -> None:
         load_checkpoint(str(tmp_path / "does_not_exist.npz"))
 
 
+def test_load_model_state_dict_missing_key_and_shape_mismatch() -> None:
+    cfg = ParallaxLMConfig(vocab_size=16, embed_dim=8, num_heads=2, num_layers=1, max_seq_len=8)
+    model = ParallaxLM(cfg)
+    state = get_model_state_dict(model)
+    incomplete = {k: v for k, v in state.items() if k != "final_norm.weight"}
+    with pytest.raises(KeyError, match="final_norm.weight"):
+        load_model_state_dict(model, incomplete)
+
+    bad_shape = dict(state)
+    bad_shape["final_norm.weight"] = np.zeros((1,), dtype=np.float32)
+    with pytest.raises(ValueError, match="Shape mismatch"):
+        load_model_state_dict(model, bad_shape)
+
+
