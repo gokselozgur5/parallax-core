@@ -40,6 +40,8 @@ def alibi_causal_attention(
     if q.ndim != 3 or k.shape != q.shape or v.shape != q.shape:
         raise ValueError(f"q, k, v must have matching 3D shapes, got {q.shape}, {k.shape}, {v.shape}")
     num_heads, seq_len, head_dim = q.shape
+    if head_dim <= 0:
+        raise ValueError(f"head_dim must be positive, got {head_dim}")
     if seq_len == 0:
         return np.empty_like(v)
     scale = 1.0 / np.sqrt(head_dim)
