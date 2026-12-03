@@ -62,3 +62,11 @@ def test_condense_sub_chunks_respect_interval_boundaries() -> None:
     np.testing.assert_allclose(condensed, expected)
 
 
+def test_condense_zero_and_single_token() -> None:
+    comp = ActivationBeaconCompressor(interval=8, beacon_tokens=2)
+    empty = np.zeros((0, 4), dtype=np.float32)
+    assert comp.condense_activations(empty).shape == (0, 4)
+    single = np.ones((1, 4), dtype=np.float32) * 3.0
+    np.testing.assert_array_equal(comp.condense_activations(single), single)
+
+
