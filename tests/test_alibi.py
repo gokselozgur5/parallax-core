@@ -58,3 +58,14 @@ def test_build_alibi_bias_causal_future_keys_masked() -> None:
 
     bias = build_alibi_bias(num_heads=8, q_len=2, k_len=2, causal=True)
     assert bias[0, 0, 1] <= -1e9
+
+
+@pytest.mark.parametrize("bad_heads", [0, -1, -8])
+def test_get_alibi_slopes_rejects_non_positive_heads(bad_heads: int) -> None:
+    with pytest.raises(ValueError, match="num_heads"):
+        get_alibi_slopes(bad_heads)
+
+
+def test_build_alibi_bias_matrix_rejects_negative_seq_len() -> None:
+    with pytest.raises(ValueError, match="seq_len"):
+        build_alibi_bias_matrix(num_heads=4, seq_len=-1)
