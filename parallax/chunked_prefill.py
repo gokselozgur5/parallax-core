@@ -18,6 +18,10 @@ def make_chunked_causal_mask(chunk_len: int, prefix_len: int) -> np.ndarray:
     Returns:
         Boolean mask of shape (chunk_len, prefix_len + chunk_len) where True allows attention.
     """
+    if chunk_len < 0:
+        raise ValueError(f"chunk_len must be non-negative, got {chunk_len}")
+    if prefix_len < 0:
+        raise ValueError(f"prefix_len must be non-negative, got {prefix_len}")
     total_len = prefix_len + chunk_len
     mask = np.ones((chunk_len, total_len), dtype=bool)
 
