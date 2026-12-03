@@ -203,3 +203,26 @@ def test_reused_rolling_cache_resets_seen_in_generator():
     list(generate_stream(model, [1, 2, 3], max_new_tokens=2, rolling_cache=sink))
     assert sink.total_seen == 4
 
+
+def test_evict_rejects_non_4d_and_mismatched_shapes():
+    cache = RollingKVCache(sink_tokens=2, window_size=4)
+    k3d = np.zeros((1, 2, 8), dtype=np.float32)
+    v4d = np.zeros((1, 2, 8, 4), dtype=np.float32)
+    with pytest.raises(ValueError, match="4D"):
+        cache.evict(k3d, v4d)
+    k4d_other = np.zeros((1, 2, 9, 4), dtype=np.float32)
+    with pytest.raises(ValueError, match="does not match"):
+        cache.evict(k4d_other, v4d)
+
+
+def test_evict_layers_empty_and_reset():
+    cache = RollingKVCache(sink_tokens=2, window_size=4)
+    assert cache.evict_layers([]) == []
+    assert cache.total_seen == 0
+    k = np.zeros((1, 2, 8, 4), dtype=np.float32)
+    v = np.zeros((1, 2, 8, 4), dtype=np.float32)
+    cache.evict(k, v)
+    assert cache.total_seen == 8
+    cache.reset()
+    assert cache.total_seen == 0
+
