@@ -203,6 +203,8 @@ def load_checkpoint(
     optimizer: Optional[Any] = None,
 ) -> Tuple[ParallaxLM, int]:
     """Loads a checkpoint archive, instantiating the model with stored config."""
+    if not file_path or not file_path.strip():
+        raise ValueError("file_path must be a non-empty string")
     target_path = file_path
     if not os.path.exists(target_path) and os.path.exists(f"{target_path}.npz"):
         target_path = f"{target_path}.npz"
