@@ -35,6 +35,13 @@ def score_contrastive_candidate(
     return float((1.0 - alpha) * token_prob - alpha * max_sim)
 
 
+def _softmax_probs(logits: np.ndarray) -> np.ndarray:
+    """Compute numerically stable softmax probabilities from 1D logits."""
+    max_l = np.max(logits)
+    exp_l = np.exp(logits - max_l)
+    return exp_l / np.sum(exp_l)
+
+
 def contrastive_search_step(
     model,
     input_ids: List[int],
@@ -48,9 +55,7 @@ def contrastive_search_step(
         logits, hidden = model(idx, return_hidden=True)
 
     next_token_logits = logits.data[0, -1, :]
-    max_l = np.max(next_token_logits)
-    exp_l = np.exp(next_token_logits - max_l)
-    probs = exp_l / np.sum(exp_l)
+    probs = _softmax_probs(next_token_logits)
 
     # Top-K candidate set S_k
     topk_candidates = np.argsort(probs)[-k:][::-1]
