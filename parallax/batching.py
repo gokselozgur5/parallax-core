@@ -61,6 +61,8 @@ class ContinuousBatchEngine:
 
     def add_request(self, request: SequenceRequest) -> None:
         """Enqueues a new inference request in a thread-safe manner."""
+        if not request.prompt_tokens:
+            raise ValueError(f"request {request.request_id} must have non-empty prompt_tokens")
         with self.lock:
             self.waiting_queue.append(request)
 
