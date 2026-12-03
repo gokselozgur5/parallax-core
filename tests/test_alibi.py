@@ -69,3 +69,23 @@ def test_get_alibi_slopes_rejects_non_positive_heads(bad_heads: int) -> None:
 def test_build_alibi_bias_matrix_rejects_negative_seq_len() -> None:
     with pytest.raises(ValueError, match="seq_len"):
         build_alibi_bias_matrix(num_heads=4, seq_len=-1)
+
+
+def test_alibi_single_head_and_zero_seq_len() -> None:
+    slopes = get_alibi_slopes(1)
+    assert slopes.shape == (1,)
+    assert np.isfinite(slopes[0])
+    empty_bias = build_alibi_bias_matrix(num_heads=1, seq_len=0)
+    assert empty_bias.shape == (1, 0, 0)
+
+
+def test_alibi_causal_attention_masks_future_tokens() -> None:
+    rng = np.random.default_rng(7)
+    q = rng.standard_normal((2, 4, 8))
+    k = rng.standard_normal((2, 4, 8))
+    v = rng.standard_normal((2, 4, 8))
+    out_orig = alibi_causal_attention(q, k, v)
+    v_future_changed = v.copy()
+    v_future_changed[:, 2:, :] += 100.0
+    out_changed = alibi_causal_attention(q, k, v_future_changed)
+    np.testing.assert_allclose(out_orig[:, :2, :], out_changed[:, :2, :], atol=1e-6)
