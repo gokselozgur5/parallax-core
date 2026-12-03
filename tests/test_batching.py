@@ -268,6 +268,19 @@ def test_contrastive_generates_past_context_limit():
     assert len(out) == len(prompt) + 10
 
 
+def test_continuous_batch_engine_validation() -> None:
+    import pytest
+
+    cfg = ParallaxLMConfig(vocab_size=16, embed_dim=8, num_heads=2, num_layers=1, max_seq_len=16)
+    model = ParallaxLM(cfg)
+    with pytest.raises(ValueError, match="max_batch_size"):
+        ContinuousBatchEngine(model=model, max_batch_size=0)
+
+    engine = ContinuousBatchEngine(model=model, max_batch_size=2)
+    with pytest.raises(ValueError, match="prompt_tokens"):
+        engine.add_request(SequenceRequest(request_id="empty", prompt_tokens=[]))
+
+
 
 
 
