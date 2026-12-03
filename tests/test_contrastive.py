@@ -71,3 +71,14 @@ def test_score_contrastive_candidate_alpha_boundaries() -> None:
     np.testing.assert_allclose(score_contrastive_candidate(0.75, cand, history, alpha=1.0), -1.0)
 
 
+def test_contrastive_zero_norm_and_zero_new_tokens() -> None:
+    sim = compute_max_cosine_similarity(np.zeros(4), np.ones((2, 4)))
+    assert sim == 0.0
+
+    cfg = ParallaxLMConfig(vocab_size=8, embed_dim=8, num_heads=2, num_layers=1, max_seq_len=10)
+    model = ParallaxLM(cfg)
+    with pytest.raises(ValueError, match="k must be >= 1"):
+        contrastive_search_step(model, [1, 2], [], k=0)
+    assert generate_contrastive(model, [1, 2], max_new_tokens=0) == [1, 2]
+
+
