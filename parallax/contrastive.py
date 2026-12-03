@@ -31,6 +31,8 @@ def score_contrastive_candidate(
     alpha: float = 0.6,
 ) -> float:
     """Computes the contrastive search score: (1 - alpha) * prob - alpha * max_sim."""
+    if not 0.0 <= alpha <= 1.0:
+        raise ValueError(f"alpha must be in [0, 1], got {alpha}")
     max_sim = compute_max_cosine_similarity(candidate_vec, history_matrix)
     return float((1.0 - alpha) * token_prob - alpha * max_sim)
 
@@ -50,6 +52,8 @@ def contrastive_search_step(
     alpha: float = 0.6,
 ) -> Tuple[int, np.ndarray]:
     """Selects the next token using Contrastive Search with top-k candidate pruning."""
+    if k < 1:
+        raise ValueError(f"k must be >= 1, got {k}")
     idx = np.array([input_ids], dtype=np.int64)
     with no_grad():
         logits, hidden = model(idx, return_hidden=True)
