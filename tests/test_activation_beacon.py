@@ -81,3 +81,9 @@ def test_compress_kv_cache_4d_with_remainder() -> None:
     np.testing.assert_array_equal(bv[:, :, 2:, :], past_v[:, :, 8:, :])
 
 
+def test_condense_interval_one_preserves_values() -> None:
+    comp = ActivationBeaconCompressor(interval=1, beacon_tokens=1)
+    acts = np.arange(12, dtype=np.float32).reshape(6, 2)
+    np.testing.assert_allclose(comp.condense_activations(acts), acts)
+
+
