@@ -281,6 +281,23 @@ def test_continuous_batch_engine_validation() -> None:
         engine.add_request(SequenceRequest(request_id="empty", prompt_tokens=[]))
 
 
+def test_continuous_batch_engine_abort_and_pop_lifecycle() -> None:
+    cfg = ParallaxLMConfig(vocab_size=16, embed_dim=8, num_heads=2, num_layers=1, max_seq_len=16)
+    engine = ContinuousBatchEngine(model=ParallaxLM(cfg), max_batch_size=1)
+    r1 = SequenceRequest(request_id="r1", prompt_tokens=[1, 2], max_new_tokens=2)
+    r2 = SequenceRequest(request_id="r2", prompt_tokens=[3, 4], max_new_tokens=2)
+    engine.add_request(r1)
+    engine.add_request(r2)
+    engine.abort_request("r2")
+    assert len(engine.waiting_queue) == 1
+    while engine.has_unfinished_requests():
+        engine.step()
+    popped = engine.pop_completed_request("r1", clear_kv=True)
+    assert popped is r1
+    assert popped.kv_cache is None
+    assert engine.pop_completed_request("missing") is None
+
+
 
 
 
