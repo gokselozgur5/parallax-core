@@ -1,5 +1,6 @@
 from parallax.chunked_prefill import make_chunked_causal_mask
 import numpy as np
+import pytest
 
 
 def test_make_chunked_causal_mask_structure():
@@ -54,3 +55,23 @@ def test_chunked_prefill_attention_matches_full_causal_attention():
     reconstructed_out = np.concatenate([out_chunk0, out_chunk1], axis=0)
 
     assert np.allclose(reconstructed_out, expected_out, atol=1e-5)
+
+
+def test_make_chunked_causal_mask_validation_and_zero_len() -> None:
+    with pytest.raises(ValueError, match="chunk_len"):
+        make_chunked_causal_mask(chunk_len=-1, prefix_len=2)
+    with pytest.raises(ValueError, match="prefix_len"):
+        make_chunked_causal_mask(chunk_len=2, prefix_len=-1)
+    empty = make_chunked_causal_mask(chunk_len=0, prefix_len=3)
+    assert empty.shape == (0, 3)
+
+
+def test_chunked_prefill_attention_rejects_bad_shapes() -> None:
+    q = np.zeros((2, 4), dtype=np.float32)
+    k_bad_dim = np.zeros((1, 2, 4), dtype=np.float32)
+    v = np.zeros((2, 4), dtype=np.float32)
+    with pytest.raises(ValueError, match="2D"):
+        chunked_prefill_attention(q, k_bad_dim, v, prefix_len=0)
+    k_wrong_len = np.zeros((3, 4), dtype=np.float32)
+    with pytest.raises(ValueError, match="shape"):
+        chunked_prefill_attention(q, k_wrong_len, v, prefix_len=0)
