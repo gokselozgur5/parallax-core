@@ -70,3 +70,14 @@ def test_condense_zero_and_single_token() -> None:
     np.testing.assert_array_equal(comp.condense_activations(single), single)
 
 
+def test_compress_kv_cache_4d_with_remainder() -> None:
+    comp = ActivationBeaconCompressor(interval=4, beacon_tokens=1)
+    past_k = np.random.randn(2, 3, 10, 8)
+    past_v = np.random.randn(2, 3, 10, 8)
+    bk, bv = comp.compress_kv_cache(past_k, past_v)
+    assert bk.shape == (2, 3, 4, 8)
+    assert bv.shape == (2, 3, 4, 8)
+    np.testing.assert_array_equal(bk[:, :, 2:, :], past_k[:, :, 8:, :])
+    np.testing.assert_array_equal(bv[:, :, 2:, :], past_v[:, :, 8:, :])
+
+
