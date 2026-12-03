@@ -411,3 +411,12 @@ def test_bit_attention_init_validation() -> None:
     with pytest.raises(ValueError, match="rope_theta"):
         BitAttention(embed_dim=16, num_heads=2, rope_theta=0.0)
 
+
+def test_bit_attention_kv_cache_requires_no_grad() -> None:
+    attn = BitAttention(embed_dim=16, num_heads=2)
+    x = Tensor(np.random.randn(1, 2, 16), requires_grad=True)
+    past_k = np.zeros((1, 2, 1, 8), dtype=np.float64)
+    past_v = np.zeros((1, 2, 1, 8), dtype=np.float64)
+    with pytest.raises(RuntimeError, match="inference-only"):
+        attn(x, kv_cache=(past_k, past_v))
+
