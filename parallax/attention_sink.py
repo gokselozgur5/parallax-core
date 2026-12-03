@@ -57,18 +57,15 @@ class RollingKVCache:
             return k_cache, v_cache
 
         # Keep first sink_tokens and last window_size tokens
-        if self.sink_tokens > 0:
-            sink_k = k_cache[:, :, :self.sink_tokens, :]
-            sink_v = v_cache[:, :, :self.sink_tokens, :]
-            recent_k = k_cache[:, :, -self.window_size:, :]
-            recent_v = v_cache[:, :, -self.window_size:, :]
-            k_out = np.concatenate([sink_k, recent_k], axis=2)
-            v_out = np.concatenate([sink_v, recent_v], axis=2)
-        else:
-            k_out = k_cache[:, :, -self.window_size:, :]
-            v_out = v_cache[:, :, -self.window_size:, :]
+        return self._evict_tensor(k_cache), self._evict_tensor(v_cache)
 
-        return k_out, v_out
+    def _evict_tensor(self, tensor: np.ndarray) -> np.ndarray:
+        """Keep sink prefix and recent window along the sequence axis."""
+        recent = tensor[:, :, -self.window_size:, :]
+        if self.sink_tokens == 0:
+            return recent
+        sink = tensor[:, :, :self.sink_tokens, :]
+        return np.concatenate([sink, recent], axis=2)
 
     def evict_layers(
         self, kv_caches: List[Tuple[np.ndarray, np.ndarray]]
