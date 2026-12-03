@@ -400,3 +400,14 @@ def test_bit_attention_sliding_window_routes_to_standard_and_bypasses_flash():
     finally:
         ba.flash_attention_forward = orig_flash_fwd
 
+
+def test_bit_attention_init_validation() -> None:
+    with pytest.raises(ValueError, match="positive"):
+        BitAttention(embed_dim=0, num_heads=2)
+    with pytest.raises(ValueError, match="positive"):
+        BitAttention(embed_dim=16, num_heads=0)
+    with pytest.raises(ValueError, match="num_kv_heads must be positive"):
+        BitAttention(embed_dim=16, num_heads=2, num_kv_heads=0)
+    with pytest.raises(ValueError, match="rope_theta"):
+        BitAttention(embed_dim=16, num_heads=2, rope_theta=0.0)
+
