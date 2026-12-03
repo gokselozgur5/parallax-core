@@ -38,11 +38,15 @@ class BitAttention(Module):
         sliding_window: Optional[int] = None,
     ):
         super().__init__()
+        if embed_dim <= 0 or num_heads <= 0:
+            raise ValueError("embed_dim and num_heads must be positive")
         if embed_dim % num_heads != 0:
             raise ValueError("embed_dim must be divisible by num_heads")
         self.embed_dim = embed_dim
         self.num_heads = num_heads
         self.num_kv_heads = num_kv_heads if num_kv_heads is not None else num_heads
+        if self.num_kv_heads <= 0:
+            raise ValueError("num_kv_heads must be positive")
         if num_heads % self.num_kv_heads != 0:
             raise ValueError("num_heads must be divisible by num_kv_heads for GQA")
         self.num_queries_per_kv = self.num_heads // self.num_kv_heads
