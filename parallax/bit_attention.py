@@ -55,6 +55,8 @@ class BitAttention(Module):
         self.kv_dim = self.num_kv_heads * self.head_dim
         self.use_rope = use_rope
         self.qkv_bias = qkv_bias
+        if rope_theta <= 0:
+            raise ValueError(f"rope_theta must be positive, got {rope_theta}")
         self.rope_theta = float(rope_theta)
         self.rope_interleaved = rope_interleaved
         self.use_flash_attn = use_flash_attn
