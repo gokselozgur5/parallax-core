@@ -120,3 +120,8 @@ def test_alibi_causal_attention_rejects_zero_head_dim() -> None:
     empty = np.zeros((2, 4, 0), dtype=np.float32)
     with pytest.raises(ValueError, match="head_dim must be positive"):
         alibi_causal_attention(empty, empty, empty)
+
+
+def test_alibi_bias_matrix_anti_symmetry() -> None:
+    bias = build_alibi_bias_matrix(num_heads=4, seq_len=5)
+    np.testing.assert_allclose(bias, -bias.swapaxes(-1, -2))
