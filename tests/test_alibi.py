@@ -105,3 +105,12 @@ def test_alibi_causal_attention_zero_seq_len() -> None:
     empty = np.zeros((2, 0, 8), dtype=np.float32)
     out = alibi_causal_attention(empty, empty, empty)
     assert out.shape == (2, 0, 8)
+
+
+def test_alibi_bias_matrix_decays_with_distance() -> None:
+    bias = build_alibi_bias_matrix(num_heads=4, seq_len=5)
+    for h in range(4):
+        # Lower triangle (past keys) should be strictly decreasing as distance grows
+        row = bias[h, 4, :]
+        assert np.all(np.diff(row) > 0)
+        assert row[-1] == 0.0
